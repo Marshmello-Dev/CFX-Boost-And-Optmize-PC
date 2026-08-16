@@ -1,472 +1,959 @@
-# FiveM / RedM Windows Optimizer
+# CFX Boost And Optimize PC
 
-PowerShell Utility สำหรับ **ปรับแต่ง Windows เพื่อการเล่น FiveM / RedM**, ล้างไฟล์ Cache ที่ไม่จำเป็น และจัดการ **Process Priority แบบถาวร** เพื่อไม่ต้องตั้งค่า Priority ใหม่ทุกครั้งที่ปิดและเปิดเกม
+**CFX Booster v3.0** คือเครื่องมือ Windows Optimization แบบ GUI ที่เขียนด้วย PowerShell + WPF สำหรับผู้เล่น **FiveM และ RedM**
 
-โปรเจกต์นี้ออกแบบมาเพื่อรวมขั้นตอน Optimize ที่ต้องทำซ้ำ ๆ ให้สามารถจัดการได้จาก PowerShell Script ตัวเดียว
+ตัวโปรแกรมรวมระบบล้าง Cache, ล้างไฟล์ชั่วคราว, ตรวจสอบทรัพยากรเครื่อง, ปรับแต่ง Windows สำหรับ Gaming, ลด Input Latency, Backup / Restore ค่าเดิม และตั้ง **Process Priority แบบถาวร** ให้ FiveM / RedM
 
-> เหมาะสำหรับผู้เล่น FiveM / RedM ที่ต้องการลดไฟล์ขยะ, จัดการ Cache และตั้งค่าการทำงานของ Process ให้เป็นระบบมากขึ้น
+จุดประสงค์ของโปรเจกต์คือรวมงาน Optimize ที่ปกติต้องทำหลายขั้นตอนให้สามารถจัดการจากโปรแกรมเดียว และสามารถย้อนคืนค่าที่โปรแกรมแก้ไขได้
 
 ---
 
 ## Features
 
-### FiveM / RedM Cache Cleaner
+### FiveM & RedM Cache Cleaner
 
-รองรับการล้าง Cache ที่ไม่จำเป็นของ FiveM / RedM เช่น
-
-* Cache จากการเข้าเซิร์ฟเวอร์
-* Temporary Cache
-* ไฟล์ชั่วคราวที่สะสมจากการใช้งาน
-* Cache บางส่วนที่สามารถสร้างใหม่ได้อัตโนมัติ
-* ลดปัญหาที่เกิดจาก Cache เก่าหรือ Cache เสีย
-
-ระบบควรหลีกเลี่ยงการลบไฟล์สำคัญของตัวเกมและข้อมูลที่ไม่เกี่ยวข้องกับ Cache
-
----
-
-### Windows Optimization
-
-ปรับแต่ง Windows สำหรับการเล่นเกมโดยเน้นลด Process และงานเบื้องหลังที่ไม่จำเป็น
-
-ตัวอย่างการ Optimize:
-
-* ปรับค่าที่เกี่ยวข้องกับ Gaming Performance
-* ลด Background Process ที่ไม่จำเป็น
-* จัดการ Temporary Files
-* ปรับค่าการทำงานบางส่วนของ Windows
-* ลดการใช้ Resource ที่ไม่จำเป็นระหว่างเล่นเกม
-* เตรียม Environment ก่อนเปิด FiveM / RedM
-
-การ Optimize จะเน้นความสมดุลระหว่าง **Performance, Stability และ Compatibility**
-
----
-
-### Permanent Process Priority
-
-หนึ่งในฟีเจอร์หลักของโปรเจกต์
-
-ปกติเมื่อกำหนด Process Priority ผ่าน Task Manager เช่น
+รองรับการตรวจสอบขนาดและล้างข้อมูลของ FiveM / RedM แยกเป็นหมวด
 
 ```text
-Normal
-Above Normal
-High
+Game Cache
+Server Cache
+Private Server Cache
+Crash Dumps
+Log Files
 ```
 
-ค่าดังกล่าวจะมีผลเฉพาะ Process ที่กำลังทำงานอยู่
-
-เมื่อปิด FiveM / RedM และเปิดเกมใหม่ Windows จะสร้าง Process ใหม่ และ Priority จะกลับไปเป็นค่าเริ่มต้นอีกครั้ง
-
-Optimizer นี้ถูกออกแบบให้สามารถกำหนด Priority สำหรับ Process เป้าหมายแบบ **Persistent** เพื่อให้ Windows นำค่าที่กำหนดกลับมาใช้อัตโนมัติเมื่อ Process ถูกเปิดใหม่
-
-จึงไม่จำเป็นต้องเปิด Task Manager และตั้ง Priority ใหม่ทุกครั้ง
-
----
-
-## Supported Applications
-
-ออกแบบมาสำหรับ
+ตำแหน่งที่โปรแกรมจัดการ:
 
 ```text
-FiveM
-RedM
-Rockstar Games Launcher
-RDR2
-GTA V
+data\cache
+data\server-cache
+data\server-cache-priv
+crashes
+logs
 ```
 
-รวมถึง Process ที่เกี่ยวข้องตาม Configuration ของ Script
+สามารถเลือกได้ทั้ง
+
+* Scan ขนาด Cache
+* ล้างเฉพาะหมวด
+* ล้าง Cache ทั้งหมดของ FiveM
+* ล้าง Cache ทั้งหมดของ RedM
+
+โปรแกรมรองรับทั้ง Path มาตรฐานและ Path ที่ผู้ใช้กำหนดเอง
+
+Default Path:
+
+```text
+%LOCALAPPDATA%\FiveM\FiveM.app
+%LOCALAPPDATA%\RedM\RedM.app
+```
+
+> ควรปิด FiveM / RedM ก่อนล้าง Cache
+
+หลังจากล้าง Cache การเข้าเซิร์ฟเวอร์ครั้งแรกอาจใช้เวลานานขึ้น เนื่องจาก Client ต้องสร้างหรือดาวน์โหลด Asset บางส่วนใหม่ ซึ่งเป็นพฤติกรรมปกติ
 
 ---
 
-## Requirements
+## Permanent Game Priority
 
-* Windows 10 / Windows 11
-* PowerShell
-* Administrator Permission
-* FiveM หรือ RedM
+หนึ่งในฟีเจอร์หลักของ CFX Booster คือการตั้ง **Process Priority แบบถาวร**
 
-แนะนำให้ใช้ Windows รุ่นที่ได้รับการอัปเดตล่าสุด
+ปกติถ้าตั้ง Priority ผ่าน Task Manager:
+
+```text
+FiveM / RedM
+→ Set Priority
+→ High
+```
+
+ค่าจะมีผลเฉพาะ Process ที่กำลังทำงานอยู่
+
+เมื่อปิดเกมแล้วเปิดใหม่ Windows จะสร้าง Process ใหม่ และ Priority จะกลับไปใช้ค่า Default
+
+CFX Booster สามารถสร้าง Persistent Priority Configuration ผ่าน Windows Registry:
+
+```text
+HKLM
+└─ SOFTWARE
+   └─ Microsoft
+      └─ Windows NT
+         └─ CurrentVersion
+            └─ Image File Execution Options
+               └─ <Game Process>
+                  └─ PerfOptions
+                     └─ CpuPriorityClass
+```
+
+โปรแกรมตรวจหา Process ตัวเกมจริง เช่น
+
+```text
+FiveM_bxxxx_GTAProcess.exe
+RedM_bxxxx_RDRProcess.exe
+```
+
+และกำหนดเป็น:
+
+```text
+Game Process   → High
+FiveM.exe      → Above Normal
+RedM.exe       → Above Normal
+```
+
+เมื่อเปิดเกมครั้งต่อไป Windows จะนำ Priority ที่กำหนดไว้มาใช้โดยอัตโนมัติ
+
+ไม่จำเป็นต้องเปิด Task Manager แล้วตั้งใหม่ทุกครั้ง
+
+### หลัง FiveM / RedM Update
+
+FiveM และ RedM สามารถเปลี่ยนชื่อ Process ตาม Game Build เช่น
+
+```text
+FiveM_b3258_GTAProcess.exe
+FiveM_bXXXX_GTAProcess.exe
+```
+
+หลังการอัปเดตใหญ่ แนะนำให้เปิด CFX Booster แล้วกดใช้ **Permanent Game Priority** อีกครั้ง เพื่อให้โปรแกรมตรวจหา Executable ของ Build ใหม่
 
 ---
 
-## Installation
+## Manual Priority Boost
 
-ดาวน์โหลด Repository
+นอกจาก Priority แบบถาวรแล้ว ยังสามารถ Boost Process ที่กำลังทำงานอยู่ได้ทันที
 
-```bash
-git clone <YOUR_REPOSITORY_URL>
+โปรแกรมพยายามแยก Process ตัวเกมจริงออกจาก Process ช่วยเหลือ
+
+ตัวอย่าง:
+
+```text
+FiveM_bxxxx_GTAProcess → High
+RedM_bxxxx_RDRProcess  → High
+
+FiveM.exe              → Above Normal
+RedM.exe               → Above Normal
 ```
 
-หรือ
+Process เช่น UI / Chromium / Background Helper จะไม่ถูกตั้ง High โดยไม่จำเป็น เพื่อลดโอกาสแย่ง CPU จาก Process ตัวเกม
+
+---
+
+## Auto Boost
+
+มีระบบ **Auto-Boost** สำหรับคอยตรวจสอบ Process FiveM / RedM ระหว่างที่ CFX Booster เปิดอยู่
+
+เมื่อพบ Game Process:
+
+```text
+FiveM_*_GTAProcess
+RedM_*_RDRProcess
+```
+
+โปรแกรมจะตรวจสอบและรักษา Priority ไว้ที่:
+
+```text
+HIGH
+```
+
+Auto-Boost ตรวจสอบ Process เป็นระยะระหว่างที่โปรแกรมกำลังเปิดอยู่
+
+> Auto-Boost และ Permanent Priority เป็นคนละระบบ
+> Auto-Boost ต้องเปิด CFX Booster ค้างไว้ ส่วน Permanent Priority ถูกบันทึกลง Windows และทำงานแม้ไม่ได้เปิด CFX Booster
+
+---
+
+## Windows Gaming Tweaks
+
+CFX Booster v3.0 มีระบบปรับแต่ง Windows แบ่งออกเป็น 3 กลุ่ม
+
+```text
+FPS Boost
+Input Lag
+Latency
+```
+
+ทุก Tweak สามารถ
+
+```text
+Apply
+Restore
+```
+
+แยกเป็นรายรายการได้
+
+---
+
+## FPS Boost Tweaks
+
+### Ultimate Performance Power Plan
+
+เปิดใช้แผนพลังงาน:
+
+```text
+Ultimate Performance
+```
+
+หากเครื่องไม่รองรับ จะพยายามใช้:
+
+```text
+High Performance
+```
+
+ค่า Power Plan เดิมจะถูก Backup ก่อนเปลี่ยน
+
+---
+
+### Disable Xbox Game DVR
+
+ปิด Background Recording ของ Xbox Game DVR ผ่าน Registry
+
+เกี่ยวข้องกับ:
+
+```text
+GameDVR_Enabled
+AppCaptureEnabled
+```
+
+---
+
+### Enable Windows Game Mode
+
+เปิด:
+
+```text
+Windows Game Mode
+```
+
+เพื่อให้ Windows ใช้ Gaming Scheduling ตามระบบของ Windows
+
+---
+
+### Hardware Accelerated GPU Scheduling
+
+เปิด Hardware GPU Scheduling ผ่าน:
+
+```text
+HwSchMode
+```
+
+การเปลี่ยนค่านี้ต้อง Restart Windows เพื่อให้มีผลสมบูรณ์
+
+---
+
+### Gaming System Responsiveness
+
+ปรับ Multimedia System Profile เช่น
+
+```text
+SystemResponsiveness
+NetworkThrottlingIndex
+```
+
+---
+
+### Game Task GPU Priority
+
+ปรับ Multimedia Scheduler สำหรับ Task ประเภท Games:
+
+```text
+GPU Priority
+Priority
+Scheduling Category
+```
+
+---
+
+### Permanent Game Priority
+
+ตั้ง Process Priority ของ Executable FiveM / RedM แบบ Persistent ผ่าน IFEO `PerfOptions`
+
+---
+
+### Disable Transparency Effects
+
+ปิด Transparency Effect ของ Windows เพื่อลด Visual Effect ที่ไม่จำเป็น
+
+---
+
+### Visual Effects — Best Performance
+
+ตั้ง Windows Visual Effects ไปทาง Performance
+
+เช่นลด Animation และ Visual Effect ของ Desktop
+
+บางส่วนอาจต้อง Sign Out หรือ Restart Windows เพื่อให้มีผลครบ
+
+---
+
+### Disable Hibernation
+
+สามารถปิด:
+
+```text
+Hibernation
+```
+
+ผ่าน:
+
+```powershell
+powercfg /h off
+```
+
+ช่วยคืนพื้นที่จาก `hiberfil.sys`
+
+ข้อควรรู้:
+
+```text
+Disable Hibernation
+→ Hibernation ใช้งานไม่ได้
+→ Fast Startup อาจถูกปิดด้วย
+```
+
+สามารถ Restore กลับได้หาก Hibernation เปิดอยู่ก่อนการ Optimize
+
+---
+
+## Input Lag Tweaks
+
+### Disable Mouse Acceleration
+
+ปรับค่า:
+
+```text
+MouseSpeed
+MouseThreshold1
+MouseThreshold2
+```
+
+เพื่อลด Mouse Acceleration ของ Windows
+
+---
+
+### Keyboard Response
+
+ปรับ:
+
+```text
+KeyboardDelay
+KeyboardSpeed
+```
+
+สำหรับ Keyboard Repeat Delay และ Repeat Rate
+
+---
+
+### Mouse / Keyboard Queue
+
+สามารถปรับ Queue Size ของ:
+
+```text
+MouseDataQueueSize
+KeyboardDataQueueSize
+```
+
+การตั้งค่านี้ต้อง Restart Windows เพื่อให้มีผลครบ
+
+---
+
+### Foreground Application Priority
+
+ปรับ:
+
+```text
+Win32PrioritySeparation
+```
+
+เพื่อเปลี่ยนลักษณะการจัดสรร CPU ระหว่าง Foreground Application และ Background Process
+
+---
+
+## Network Latency Tweak
+
+มีตัวเลือกสำหรับปรับ TCP Configuration ของ Network Interface ที่ตรวจพบ
+
+โปรแกรมสร้างค่า:
+
+```text
+TcpAckFrequency = 1
+TCPNoDelay      = 1
+```
+
+ให้กับ Network Interface ที่พบใน Windows Registry
+
+หลังเปลี่ยนค่า แนะนำให้เชื่อมต่อ Network ใหม่หรือ Restart Windows
+
+> ผลลัพธ์ด้าน Latency ขึ้นอยู่กับ Network, ISP, Server และรูปแบบ Traffic การตั้งค่านี้ไม่ได้รับประกันว่าจะลด Ping ในทุกระบบ
+
+---
+
+## System Junk Cleaner
+
+CFX Booster สามารถ Scan และล้างไฟล์ชั่วคราวจากหลายตำแหน่ง เช่น
+
+```text
+User Temp
+Windows Temp
+Prefetch
+Windows Update Download Cache
+Thumbnail Cache
+Windows Error Reporting
+Crash Dumps
+Windows INetCache
+Browser Cache
+NVIDIA Shader Cache
+DirectX Shader Cache
+Recycle Bin
+```
+
+ก่อนล้าง โปรแกรมสามารถคำนวณขนาดโดยประมาณและแสดงพื้นที่ที่สามารถคืนได้
+
+> การล้าง Shader Cache อาจทำให้เกมหรือ Driver ต้องสร้าง Shader Cache ใหม่ในการใช้งานครั้งถัดไป และอาจเกิดการกระตุกชั่วคราวระหว่างสร้าง Cache ใหม่
+
+---
+
+## Temp + DNS Cleaner
+
+มี Quick Action สำหรับล้าง
+
+```text
+%TEMP%
+C:\Windows\Temp
+```
+
+จากนั้นเรียก:
+
+```text
+ipconfig /flushdns
+```
+
+เพื่อล้าง Windows DNS Resolver Cache
+
+---
+
+## Backup & Restore
+
+ก่อนที่ CFX Booster จะ Apply Tweak เป็นครั้งแรก โปรแกรมจะบันทึกค่าเดิมไว้โดยอัตโนมัติ
+
+Backup ถูกเก็บไว้ที่:
+
+```text
+%APPDATA%\CFXBooster\backup.json
+```
+
+Configuration ของโปรแกรมเก็บที่:
+
+```text
+%APPDATA%\CFXBooster\config.json
+```
+
+ระบบ Backup รองรับทั้ง
+
+* Backup ค่าเดิมอัตโนมัติก่อน Apply
+* Backup แต่ละ Tweak
+* Backup ทุก Tweak
+* Restore แต่ละ Tweak
+* Restore ทั้งหมด
+* ลบ Backup
+* แสดงเวลาที่ Backup ล่าสุด
+
+### Original Value Protection
+
+เมื่อ Apply Tweak ครั้งแรก โปรแกรมจะเก็บค่าเดิมไว้และจะไม่เขียนทับ Original Backup โดยอัตโนมัติ
+
+ดังนั้น:
+
+```text
+Original Windows Value
+        ↓
+Backup
+        ↓
+Apply Tweak
+        ↓
+สามารถ Restore กลับค่าเดิมได้
+```
+
+---
+
+## Custom FiveM / RedM Path
+
+ถ้า FiveM หรือ RedM ไม่ได้ติดตั้งในตำแหน่งมาตรฐาน สามารถเลือก Folder จากหน้า Settings ได้
+
+รองรับการเลือก:
+
+```text
+FiveM.app
+RedM.app
+```
+
+หรือ Folder ที่มี `.app` อยู่ข้างใน
+
+Path จะถูกบันทึกไว้ใน:
+
+```text
+%APPDATA%\CFXBooster\config.json
+```
+
+---
+
+## Live Hardware Monitor
+
+Dashboard มีระบบตรวจสอบ Hardware และ System Resource แบบ Real-Time
+
+แสดงข้อมูล:
+
+### CPU
+
+```text
+CPU Model
+CPU Load
+```
+
+### GPU
+
+```text
+GPU Model
+Driver Version
+```
+
+สำหรับ NVIDIA ที่มี `nvidia-smi` สามารถแสดงเพิ่มเติม:
+
+```text
+GPU Load
+VRAM Used
+VRAM Total
+```
+
+### Memory
+
+```text
+RAM Used
+RAM Total
+RAM Usage %
+```
+
+### Storage
+
+ตรวจสอบ Physical / Logical Drive ที่ Windows ใช้งานอยู่ เช่น
+
+```text
+C:
+D:
+E:
+```
+
+พร้อมแสดง:
+
+```text
+Free Space
+Total Space
+Usage %
+```
+
+---
+
+## Network Monitor
+
+Dashboard แสดง Network Adapter ที่กำลังใช้งาน พร้อมข้อมูล
+
+```text
+Local IP
+Network Adapter
+Current Throughput
+Ping
+```
+
+Ping Monitor ใช้:
+
+```text
+1.1.1.1
+```
+
+เพื่อวัด Round Trip Time โดยประมาณ
+
+> ค่านี้เป็น Ping ไปยัง 1.1.1.1 ไม่ใช่ Ping ไปยัง FiveM / RedM Server ที่กำลังเล่นอยู่
+
+---
+
+## Thai / English UI
+
+CFX Booster รองรับ 2 ภาษา
+
+```text
+TH
+EN
+```
+
+สามารถสลับภาษาได้จาก Sidebar
+
+ภาษาที่เลือกล่าสุดจะถูกบันทึกใน Configuration และถูกโหลดกลับมาเมื่อเปิดโปรแกรมครั้งถัดไป
+
+---
+
+## Activity Log
+
+โปรแกรมมี Activity Log ภายใน GUI สำหรับแสดงสถานะการทำงาน เช่น
+
+```text
+Cache Scan
+Cache Clear
+Priority Change
+Auto Boost
+Registry Tweak
+Backup
+Restore
+Junk Cleaner
+```
+
+ช่วยให้ตรวจสอบได้ว่าโปรแกรมกำลังทำอะไรกับระบบ
+
+---
+
+## Optimize All
+
+ปุ่ม **Optimize All** จะเรียกหลายระบบต่อเนื่อง เช่น
+
+```text
+Clear FiveM Cache
+Clear RedM Cache
+Clear Windows Temp
+Clear System Junk
+Apply Windows Tweaks
+```
+
+ก่อน Apply Tweak ระบบจะ Backup ค่าที่เกี่ยวข้องไว้ก่อน
+
+> แนะนำให้อ่านรายการ Tweak ก่อนใช้ Optimize All เนื่องจากบางค่ามีผลกับพฤติกรรม Windows ทั้งระบบ ไม่ได้มีผลเฉพาะ FiveM / RedM
+
+---
+
+# Installation
+
+Repository ใช้เพียงไฟล์หลัก:
+
+```text
+CFX-Boost-And-Optimize-PC/
+│
+├── FiveM-RedM-Booster.ps1
+├── Start-Booster.bat
+└── README.md
+```
+
+ดาวน์โหลด Repository ผ่าน:
 
 ```text
 Code
 → Download ZIP
 ```
 
-จากนั้น Extract ไฟล์ไปยังตำแหน่งที่ต้องการ
-
-ตัวอย่าง:
-
-```text
-C:\FiveM-RedM-Optimizer\
-```
+จากนั้น Extract ไฟล์ทั้งหมดไว้ใน Folder เดียวกัน
 
 ---
 
-## Usage
+# How to Start
 
-คลิกขวาที่ PowerShell Script แล้วเลือก
+วิธีที่แนะนำคือเปิด:
 
 ```text
-Run with PowerShell
+Start-Booster.bat
 ```
 
-หรือเปิด PowerShell ด้วยสิทธิ์ Administrator
+ตัว Launcher จะตรวจสอบ Administrator Permission
 
-```powershell
-cd "C:\FiveM-RedM-Optimizer"
+หากยังไม่ได้เปิดด้วยสิทธิ์ Administrator ระบบจะเรียก Windows UAC เพื่อเปิดตัวเองใหม่ด้วยสิทธิ์ Admin
+
+จากนั้นจะเปิด:
+
+```text
+FiveM-RedM-Booster.ps1
 ```
 
-จากนั้นรัน Script
-
-```powershell
-.\optimizer.ps1
-```
-
-> ชื่อไฟล์สามารถเปลี่ยนให้ตรงกับชื่อ Script จริงของโปรเจกต์ได้
+โดยอัตโนมัติ
 
 ---
 
-## Administrator Permission
+## Start-Booster.bat
 
-บางฟังก์ชันจำเป็นต้องใช้สิทธิ์ Administrator เนื่องจากมีการแก้ไขค่าระดับ System ของ Windows
+Launcher ใช้คำสั่ง PowerShell:
 
-แนะนำให้เปิด
-
-```text
-PowerShell
-→ Run as administrator
+```powershell
+-NoProfile
+-ExecutionPolicy Bypass
+-WindowStyle Hidden
 ```
 
-ก่อนใช้งาน
+PowerShell Console จะถูกซ่อน และแสดงเฉพาะ WPF GUI ของ CFX Booster
 
-หากไม่มีสิทธิ์ Administrator บาง Feature อาจไม่สามารถทำงานได้
+`ExecutionPolicy Bypass` มีผลกับ Process PowerShell ที่ Launcher เปิดขึ้นมาเท่านั้น ไม่ได้เปลี่ยน Execution Policy ของ Windows แบบถาวร
 
 ---
 
-## PowerShell Execution Policy
+# Administrator Permission
 
-หาก Windows ไม่อนุญาตให้รัน `.ps1` และแสดงข้อความเกี่ยวกับ Execution Policy สามารถตรวจสอบค่าปัจจุบันด้วย
+Administrator Permission จำเป็นสำหรับฟังก์ชันที่แก้ไขค่าใน:
 
-```powershell
-Get-ExecutionPolicy
+```text
+HKEY_LOCAL_MACHINE
+Power Configuration
+System Temp
+System Registry
+Permanent Process Priority
+Input Queue
+GPU Scheduling
 ```
 
-สำหรับการรันเฉพาะ PowerShell Session ปัจจุบันสามารถใช้
+ดังนั้นแนะนำให้เปิดผ่าน:
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```text
+Start-Booster.bat
 ```
 
-จากนั้นรัน Script ตามปกติ
-
-```powershell
-.\optimizer.ps1
-```
-
-การใช้ `-Scope Process` จะมีผลเฉพาะ PowerShell Window ปัจจุบัน และจะกลับเป็นค่าเดิมเมื่อปิด PowerShell
+เสมอ
 
 ---
 
-## How Permanent Priority Works
+# What Gets Modified?
 
-Windows จะไม่จดจำ Priority ที่ตั้งจาก Task Manager หลังจาก Process ถูกปิด
-
-ตัวอย่าง:
+CFX Booster สามารถแก้ไขค่าภายใน
 
 ```text
-RedM.exe
-Priority = High
+HKCU
+HKLM
+Windows Power Plan
+Hibernation
+FiveM / RedM Cache
+Windows Temporary Files
+Network Interface TCP Parameters
 ```
 
-เมื่อปิดเกม:
+Source Code เปิดให้อ่านได้ทั้งหมดใน:
 
 ```text
-RedM.exe → Process Terminated
+FiveM-RedM-Booster.ps1
 ```
 
-เมื่อเปิดเกมใหม่:
-
-```text
-RedM.exe → New Process
-Priority → Default
-```
-
-ระบบ Persistent Priority ของโปรเจกต์แก้ปัญหานี้โดยเก็บ Configuration สำหรับ Process ที่กำหนดไว้
-
-ตัวอย่างแนวคิด:
-
-```text
-RedM.exe
-    ↓
-Windows detects process
-    ↓
-Apply configured priority
-    ↓
-High Priority
-```
-
-ทำให้การตั้งค่าถูกนำกลับมาใช้หลังจากเปิดเกมใหม่
+แนะนำให้ตรวจสอบ Source ก่อนใช้งาน หากต้องการทราบว่าระบบจะเปลี่ยนค่าอะไรในเครื่อง
 
 ---
 
-## Recommended Priority
+# Restore
 
-โดยทั่วไปแนะนำ
+หากไม่ต้องการใช้ค่าที่ Optimize แล้ว สามารถเข้า:
 
 ```text
-Above Normal
+Backup
 ```
 
 หรือ
 
 ```text
-High
+Tweaks + Boost
 ```
 
-สำหรับ Process หลักของเกม หากเครื่องและระบบรองรับได้อย่างเสถียร
-
-### ไม่แนะนำ
+แล้วเลือก:
 
 ```text
-Realtime
+Restore
 ```
 
-การตั้ง Process เป็น `Realtime` ไม่ได้หมายความว่าเกมจะเร็วขึ้นเสมอไป และสามารถแย่ง CPU Time จาก Process สำคัญของ Windows เช่น Input, Audio, Network และ System Process ได้
-
-ผลลัพธ์อาจกลายเป็น:
+สำหรับรายการเดียว หรือ
 
 ```text
-FPS ดีขึ้น 0
-Windows ค้าง +1
+Restore All
 ```
 
-ดังนั้น Script ควรหลีกเลี่ยงการใช้ `Realtime` เป็นค่าเริ่มต้น
+เพื่อคืนค่าจาก Backup
+
+หลัง Restore แนะนำให้ Restart Windows หนึ่งครั้ง
 
 ---
 
-## Cache Cleaning
-
-ก่อนล้าง Cache แนะนำให้ปิด
+# Recommended Usage
 
 ```text
-FiveM
-RedM
-Rockstar Games Launcher
+1. ปิด FiveM / RedM
+2. เปิด Start-Booster.bat
+3. อนุญาต Administrator Permission
+4. Scan Cache / Junk Files
+5. ล้างเฉพาะรายการที่ต้องการ
+6. ตรวจสอบ Tweaks
+7. Backup ค่า Windows
+8. Apply Tweaks ที่ต้องการ
+9. ตั้ง Permanent Game Priority
+10. Restart Windows หากมีการเปลี่ยน System Tweaks
+11. เปิด FiveM / RedM
 ```
 
-เพื่อป้องกันไฟล์ถูกใช้งานอยู่ระหว่างการล้าง
+สำหรับ Permanent Priority ไม่จำเป็นต้องตั้งใหม่ทุกครั้งที่เปิดเกม
 
-หลังล้าง Cache การเปิด FiveM / RedM ครั้งแรกอาจใช้เวลามากกว่าปกติเล็กน้อย เนื่องจาก Client จำเป็นต้องสร้างหรือดาวน์โหลด Cache บางส่วนใหม่
-
-นี่เป็นพฤติกรรมปกติ
+ควร Apply ใหม่เมื่อ FiveM / RedM มีการเปลี่ยน Game Build และชื่อ Executable เปลี่ยน
 
 ---
 
-## What This Tool Does NOT Do
+# Important Notes
 
-โปรเจกต์นี้ไม่ใช่เครื่องมือเพิ่ม FPS แบบมหัศจรรย์
+CFX Booster ไม่ใช่โปรแกรมที่รับประกันว่า:
 
-ประสิทธิภาพของ FiveM / RedM ยังขึ้นอยู่กับ
+```text
+FPS จะเพิ่มแน่นอน
+Ping จะลดแน่นอน
+Input Lag จะหายทั้งหมด
+```
+
+ผลลัพธ์ขึ้นอยู่กับหลายปัจจัย เช่น
 
 ```text
 CPU
 GPU
 RAM
 Storage
-Windows
-Driver
-Server Optimization
-Resource Optimization
-NUI
-Network
+Windows Version
+GPU Driver
+Background Applications
 Game Settings
+FiveM / RedM Resources
+Server Performance
+Network
+ISP
 ```
 
-Optimizer สามารถช่วยลดปัจจัยบางอย่างจากฝั่ง Windows และ Client ได้ แต่ไม่สามารถแก้ Server Script ที่กิน CPU หรือ Resource ที่ Optimize มาไม่ดีได้
+เครื่องที่ได้รับการตั้งค่ามาดีอยู่แล้วอาจแทบไม่เห็นความแตกต่าง
 
-ถ้า Server รัน resource 300 ตัวแล้วทุกตัว `while true do Wait(0)` ต่อให้ PowerShell ใส่เสื้อคลุมพ่อมดก็ช่วยได้ไม่หมด
-
----
-
-## Safety
-
-ก่อนใช้งาน Script ที่แก้ไข Windows Configuration แนะนำให้
-
-* อ่าน Source Code ก่อนใช้งาน
-* สร้าง Restore Point
-* Backup ค่าที่ Script กำลังจะแก้ไข
-* ไม่ปิด Windows Service แบบสุ่ม
-* ไม่ลบ Folder ที่ไม่สามารถยืนยันได้ว่าเป็น Cache
-* ไม่ใช้ Realtime Priority โดยไม่จำเป็น
-
-โปรเจกต์ควรมีระบบ Restore สำหรับค่าที่มีการแก้ไขแบบ Persistent
+เป้าหมายของโปรเจกต์คือทำให้การจัดการ Cache, Priority และ Windows Gaming Configuration ง่ายและสามารถ Restore ได้ ไม่ใช่ขายเวทมนตร์เพิ่ม FPS 300%
 
 ---
 
-## Restore / Reset
+# Security & Privacy
 
-หากต้องการยกเลิก Optimization ควรสามารถเลือก Restore เพื่อ
+Source Code ของโปรแกรมสามารถตรวจสอบได้โดยตรง
+
+เวอร์ชันนี้ไม่ได้มีระบบ Login หรือ Account
+
+โปรแกรมใช้ Network สำหรับข้อมูล Dashboard เช่นการ Ping:
 
 ```text
-Reset Process Priority
-Restore Windows Settings
-Remove Persistent Configuration
-Restore Optimization Settings
+1.1.1.1
 ```
 
-หลัง Restore อาจจำเป็นต้อง Restart Windows เพื่อให้ค่าบางส่วนกลับมาใช้งานอย่างสมบูรณ์
+ไม่มีระบบ Auto Update หรือระบบดาวน์โหลด Executable เพิ่มจาก Internet ภายใน Source Code เวอร์ชันนี้
 
 ---
 
-## Recommended Workflow
+# Compatibility
+
+| System             | Status        |
+| ------------------ | ------------- |
+| Windows 10         | Supported     |
+| Windows 11         | Supported     |
+| FiveM              | Supported     |
+| RedM               | Supported     |
+| Windows PowerShell | Required      |
+| Linux              | Not Supported |
+| macOS              | Not Supported |
+
+---
+
+# Troubleshooting
+
+## FiveM / RedM Not Found
+
+เข้า:
 
 ```text
-1. ปิด FiveM / RedM
-2. เปิด Optimizer ด้วย Administrator
-3. ล้าง Cache
-4. Optimize Windows
-5. ตั้ง Process Priority
-6. Restart เครื่อง หากมีการแก้ System Configuration
-7. เปิด FiveM / RedM
+Settings
 ```
 
-สำหรับการใช้งานครั้งถัดไป หากตั้ง Persistent Priority สำเร็จแล้ว ไม่จำเป็นต้องตั้ง Priority ใหม่ทุกครั้ง
+แล้วเลือก Folder ของ FiveM หรือ RedM เอง
 
----
-
-## Performance Philosophy
-
-เป้าหมายของโปรเจกต์ไม่ใช่การปิดทุกอย่างใน Windows เพื่อให้ตัวเลขดูแรง
-
-แต่คือ
+ตัวอย่าง:
 
 ```text
-Remove unnecessary work
-Keep required Windows services
-Prioritize the game correctly
-Clean disposable cache
-Maintain system stability
+FiveM.app
+RedM.app
 ```
 
-Performance ที่ดีควรมาพร้อม Stability
-
-FPS เพิ่มขึ้นเล็กน้อยแต่เกม Crash ทุก 20 นาทีไม่นับว่า Optimize สำเร็จ
-
 ---
 
-## Compatibility
+## Permanent Priority ไม่เจอ Process
 
-| Platform              | Support                    |
-| --------------------- | -------------------------- |
-| Windows 10            | Supported                  |
-| Windows 11            | Supported                  |
-| FiveM                 | Supported                  |
-| RedM                  | Supported                  |
-| GTA V                 | Depending on configuration |
-| Red Dead Redemption 2 | Depending on configuration |
-| Linux                 | Not Supported              |
-| macOS                 | Not Supported              |
+เปิด FiveM / RedM และเข้า Server อย่างน้อยหนึ่งครั้ง เพื่อให้ Executable ของ Game Build ถูกสร้างขึ้น
 
----
-
-## Disclaimer
-
-โปรเจกต์นี้มีการใช้งาน PowerShell และอาจมีการแก้ไข Windows Configuration
-
-ผู้ใช้งานควรตรวจสอบ Source Code และเข้าใจการเปลี่ยนแปลงก่อนใช้งาน
-
-ผลลัพธ์ด้าน Performance อาจแตกต่างกันตาม Hardware, Windows Configuration, Driver, FiveM/RedM Server และ Resource ที่ใช้งาน
-
-ผู้พัฒนาไม่รับประกันว่า Script จะสามารถเพิ่ม FPS ได้ในทุกเครื่อง
-
----
-
-## Contributing
-
-สามารถเปิด
+จากนั้นกลับมา Apply:
 
 ```text
-Issue
+Permanent Game Priority
 ```
 
-สำหรับ
-
-* Bug Report
-* Compatibility Issue
-* Optimization Suggestion
-* FiveM / RedM Cache Path ที่ควรเพิ่ม
-* Windows Version ที่พบปัญหา
-
-หรือเปิด
-
-```text
-Pull Request
-```
-
-เพื่อช่วยปรับปรุงโปรเจกต์ได้
+อีกครั้ง
 
 ---
 
-## Bug Report
+## หลัง Update เกม Priority หาย
 
-เมื่อแจ้งปัญหา กรุณาระบุ
+Game Build ใหม่สามารถสร้าง Executable ชื่อใหม่ เช่น
 
 ```text
-Windows Version:
-CPU:
-GPU:
-RAM:
-FiveM / RedM:
-Script Version:
-
-Problem:
-Expected Result:
-Actual Result:
-
-PowerShell Error:
+FiveM_b3258_GTAProcess.exe
+↓
+FiveM_bXXXX_GTAProcess.exe
 ```
 
-หากมี Error Log สามารถแนบมาพร้อม Issue ได้
+ให้ Apply Permanent Priority ใหม่อีกครั้ง
 
 ---
 
-## License
+## บาง Tweak ยังไม่เห็นผล
 
-กำหนด License ตามรูปแบบการเผยแพร่ของโปรเจกต์
-
-หากเป็น Open Source สามารถเลือก License เช่น
+บางค่าต้องการ:
 
 ```text
-MIT License
+Restart Windows
 ```
 
-หากไม่อนุญาตให้นำ Source ไปขายต่อหรือแจกจ่ายใหม่ ควรกำหนด License ของโปรเจกต์ให้ชัดเจนแทนการใช้ MIT
+หรือ:
+
+```text
+Sign Out
+```
+
+ก่อนจึงจะมีผลครบ
 
 ---
 
-## Project Goals
+# Disclaimer
 
-เป้าหมายหลักของโปรเจกต์:
+โปรแกรมนี้มีการแก้ไข Windows Registry, Power Configuration, Process Priority และลบ Cache / Temporary Files
+
+ผู้ใช้งานควรตรวจสอบ Source Code และ Backup ข้อมูลสำคัญก่อนใช้งาน
+
+ผลลัพธ์ด้าน Performance แตกต่างกันในแต่ละเครื่อง และไม่มีการรับประกันว่าจะเพิ่ม FPS หรือลด Latency ได้ในทุกระบบ
+
+ใช้โปรแกรมด้วยความเข้าใจว่าการปรับแต่ง Windows บางรายการมีผลกับระบบโดยรวม ไม่ใช่เฉพาะ FiveM / RedM
+
+---
+
+# Repository Topics
+
+แนะนำ Topics สำหรับ GitHub:
 
 ```text
-Clean
-Optimize
-Prioritize
-Persist
-Restore
+fivem
+redm
+cfx
+powershell
+wpf
+windows-optimization
+fivem-tools
+redm-tools
+cache-cleaner
+gaming-performance
+process-priority
+windows-tweaks
+rdr2
+gta5
 ```
 
-ทำให้การจัดการเครื่องสำหรับ FiveM / RedM เป็นขั้นตอนที่ง่ายขึ้น สามารถตรวจสอบได้ และไม่ต้องกลับมาตั้งค่าซ้ำทุกครั้งที่เปิดเกม
+---
+
+# Repository Description
+
+```text
+PowerShell WPF optimizer for FiveM & RedM with cache cleaner, Windows gaming tweaks, backup/restore and persistent game process priority.
+```
